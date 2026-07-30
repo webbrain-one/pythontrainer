@@ -17,6 +17,9 @@ MEMORY = collections.deque(maxlen=10)
 
 def doc_quiz(quiz_type):
     list_of_names = list(data.DATA[quiz_type])
+    right = 0
+    wrong = 0
+    missed = []
     while True:
         name = random.choice(list_of_names)
         if name in MEMORY:
@@ -48,6 +51,12 @@ def doc_quiz(quiz_type):
                   'does this documentation belong?:\n')
             inp = input(doc + '\n\n> ')
         except KeyboardInterrupt:
+            total = right + wrong
+            if total > 0:
+                print('\n\nSubject: {}'.format(quiz_type.capitalize()))
+                print('Score: {}%'.format(int(right * 100 / total)))
+                if missed:
+                    print('You missed these answers: {}'.format(', '.join(missed)))
             return
         except Exception as error:
             print(error)
@@ -55,8 +64,11 @@ def doc_quiz(quiz_type):
         time.sleep(.3)
         correct, answer = check_answer(quiz_type, inp, name)
         if correct:
+            right += 1
             print('Very good.  Next!')
         else:
+            wrong += 1
+            missed.append(answer)
             print('No, it is ' + answer)
         time.sleep(.5)
 
